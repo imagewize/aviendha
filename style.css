@@ -698,8 +698,14 @@ body .aviendha-header--dark .wp-block-site-logo {
  *
  * Without this the full block gap lands between a heading and its own first
  * paragraph, and the heading reads as belonging to the text above it.
+ *
+ * `.entry-content` is only added on the site; the second selector is the same
+ * rule for the editor. WordPress loads its own `.is-layout-flex > *` margin
+ * reset after this file there, so `body` adds just enough weight to win, and
+ * `:where()` adds none, so block styles still override it as on the site.
  */
-.entry-content :is(h2, h3, h4, h5, h6) + * {
+.entry-content :is(h2, h3, h4, h5, h6) + *,
+body:where(.editor-styles-wrapper) .wp-block-post-content :is(h2, h3, h4, h5, h6) + * {
 	margin-block-start: var(--wp--preset--spacing--small);
 }
 
