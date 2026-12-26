@@ -8,6 +8,9 @@ All notable changes to Aviendha are documented in this file.
 - **Spacing under headings in the editor.** The rule that keeps a heading close to the block it
   introduces was scoped to `.entry-content`, a class WordPress only adds on the site. The editor
   now gets the same rule through its own selector. The site itself looks the same.
+- **Blog post styles in the editor.** They were scoped to the `.single` body class, which the editor
+  does not have. The pull quote, list markers and drop cap now show in the post editor, and the
+  tags, author card, sidebar, related posts and comment form in the Single template.
 
 ## [1.18.14] - 2026-11-26
 

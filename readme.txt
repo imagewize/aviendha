@@ -41,6 +41,7 @@ want to use the store templates.
 == Changelog ==
 
 = 1.18.15 =
+* Fixed: the blog post styles (quote, list markers, drop cap, tags, sidebar, related posts, comment form) also show in the editor.
 * Fixed: text under a heading has the same spacing in the editor as on the site. The site itself looks the same.
 
 = 1.18.14 =
