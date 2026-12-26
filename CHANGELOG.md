@@ -2,6 +2,13 @@
 
 All notable changes to Aviendha are documented in this file.
 
+## [1.18.15] - 2026-12-26
+
+### Fixed
+- **Spacing under headings in the editor.** The rule that keeps a heading close to the block it
+  introduces was scoped to `.entry-content`, a class WordPress only adds on the site. The editor
+  now gets the same rule through its own selector. The site itself looks the same.
+
 ## [1.18.14] - 2026-11-26
 
 ### Changed
