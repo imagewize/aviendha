@@ -7,7 +7,7 @@ Description: Aviendha is a lean full-site-editing starter theme for WordPress. I
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.0
-Version: 1.18.14
+Version: 1.18.15
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Text Domain: aviendha
@@ -698,8 +698,14 @@ body .aviendha-header--dark .wp-block-site-logo {
  *
  * Without this the full block gap lands between a heading and its own first
  * paragraph, and the heading reads as belonging to the text above it.
+ *
+ * `.entry-content` is only added on the site; the second selector is the same
+ * rule for the editor. WordPress loads its own `.is-layout-flex > *` margin
+ * reset after this file there, so `body` adds just enough weight to win, and
+ * `:where()` adds none, so block styles still override it as on the site.
  */
-.entry-content :is(h2, h3, h4, h5, h6) + * {
+.entry-content :is(h2, h3, h4, h5, h6) + *,
+body:where(.editor-styles-wrapper) .wp-block-post-content :is(h2, h3, h4, h5, h6) + * {
 	margin-block-start: var(--wp--preset--spacing--small);
 }
 
@@ -711,6 +717,10 @@ body .aviendha-header--dark .wp-block-site-logo {
  * the two-column collapse) and pseudo-elements live here because theme.json
  * cannot express them; colours and type reference the presets as everywhere
  * else.
+ *
+ * The editor has no `.single` body class. There, `.editor-styles-wrapper`
+ * stands in for it on the theme's own classes, and `.post-type-post` on the
+ * post body, so the editor matches the site.
  * ------------------------------------------------------------------------- */
 
 /* 6.1 Post meta line
@@ -780,7 +790,7 @@ body .aviendha-header--dark .wp-block-site-logo {
  * class and the positioning lives here. The offset clears the sticky masthead
  * (~66px) plus a little breathing room.
  */
-.single .aviendha-sidebar__sticky {
+:is(.single, .editor-styles-wrapper) .aviendha-sidebar__sticky {
 	position: sticky;
 	top: 5.5rem;
 }
@@ -792,11 +802,11 @@ body .aviendha-header--dark .wp-block-site-logo {
  * (nothing to stick against in a single column) and sits below the article.
  */
 @media (max-width: 980px) {
-	.single .aviendha-article > .wp-block-column {
+	:is(.single, .editor-styles-wrapper) .aviendha-article > .wp-block-column {
 		flex-basis: 100%;
 	}
 
-	.single .aviendha-sidebar__sticky {
+	:is(.single, .editor-styles-wrapper) .aviendha-sidebar__sticky {
 		position: static;
 	}
 }
@@ -809,7 +819,8 @@ body .aviendha-header--dark .wp-block-site-logo {
  * that need element or pseudo selectors: a display-face pull quote, primary
  * list markers, and a drop cap on a post that opens with a paragraph.
  */
-.single .entry-content blockquote {
+.single .entry-content blockquote,
+.post-type-post .wp-block-post-content blockquote {
 	border-left: 3px solid var(--wp--preset--color--primary);
 	font-family: var(--wp--preset--font-family--display);
 	font-size: var(--wp--preset--font-size--large);
@@ -820,7 +831,8 @@ body .aviendha-header--dark .wp-block-site-logo {
 	padding: var(--wp--preset--spacing--small) 0 var(--wp--preset--spacing--small) var(--wp--preset--spacing--medium);
 }
 
-.single .entry-content li::marker {
+.single .entry-content li::marker,
+.post-type-post .wp-block-post-content li::marker {
 	color: var(--wp--preset--color--primary);
 }
 
@@ -829,7 +841,8 @@ body .aviendha-header--dark .wp-block-site-logo {
  * rather than `:first-of-type`, so a post opening with a heading, list or
  * image is left alone rather than having a paragraph further down capitalised.
  */
-.single .entry-content > p:first-child::first-letter {
+.single .entry-content > p:first-child::first-letter,
+.post-type-post .wp-block-post-content > p:first-child::first-letter {
 	color: var(--wp--preset--color--primary);
 	float: left;
 	font-family: var(--wp--preset--font-family--display);
@@ -843,13 +856,13 @@ body .aviendha-header--dark .wp-block-site-logo {
  * ------------------------------------------------------------------------- */
 
 /* Tags render as mono outline pills (post-terms with an empty separator). */
-.single .aviendha-tags {
+:is(.single, .editor-styles-wrapper) .aviendha-tags {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.4rem;
 }
 
-.single .aviendha-tags a {
+:is(.single, .editor-styles-wrapper) .aviendha-tags a {
 	border: 1px solid var(--wp--preset--color--border-light);
 	border-radius: 999px;
 	color: var(--wp--preset--color--secondary);
@@ -861,23 +874,23 @@ body .aviendha-header--dark .wp-block-site-logo {
 	transition: border-color 0.14s, color 0.14s;
 }
 
-.single .aviendha-tags a:hover {
+:is(.single, .editor-styles-wrapper) .aviendha-tags a:hover {
 	border-color: var(--wp--preset--color--primary);
 	color: var(--wp--preset--color--primary);
 }
 
 /* The author card is core/post-author; background/padding/radius are block attrs. */
-.single .aviendha-author-card {
+:is(.single, .editor-styles-wrapper) .aviendha-author-card {
 	align-items: flex-start;
 	display: flex;
 	gap: var(--wp--preset--spacing--small);
 }
 
-.single .aviendha-author-card .wp-block-post-author__avatar img {
+:is(.single, .editor-styles-wrapper) .aviendha-author-card .wp-block-post-author__avatar img {
 	border-radius: 999px;
 }
 
-.single .aviendha-author-card .wp-block-post-author__byline {
+:is(.single, .editor-styles-wrapper) .aviendha-author-card .wp-block-post-author__byline {
 	color: var(--wp--preset--color--main-accent);
 	font-family: var(--wp--preset--font-family--mono);
 	font-size: var(--wp--preset--font-size--xx-small);
@@ -886,14 +899,14 @@ body .aviendha-header--dark .wp-block-site-logo {
 	text-transform: uppercase;
 }
 
-.single .aviendha-author-card .wp-block-post-author__name {
+:is(.single, .editor-styles-wrapper) .aviendha-author-card .wp-block-post-author__name {
 	font-family: var(--wp--preset--font-family--display);
 	font-size: var(--wp--preset--font-size--medium);
 	font-weight: 600;
 	margin: 0.15em 0 0.3em;
 }
 
-.single .aviendha-author-card .wp-block-post-author__bio {
+:is(.single, .editor-styles-wrapper) .aviendha-author-card .wp-block-post-author__bio {
 	color: var(--wp--preset--color--secondary);
 	font-size: var(--wp--preset--font-size--small);
 	margin: 0;
@@ -903,7 +916,7 @@ body .aviendha-header--dark .wp-block-site-logo {
  * ------------------------------------------------------------------------- */
 
 /* A mono label with a hairline under it, distinct from the display headings. */
-.single .aviendha-widget-title {
+:is(.single, .editor-styles-wrapper) .aviendha-widget-title {
 	border-bottom: 1px solid var(--wp--preset--color--border-light);
 	color: var(--wp--preset--color--main-accent);
 	font-family: var(--wp--preset--font-family--mono);
@@ -915,22 +928,22 @@ body .aviendha-header--dark .wp-block-site-logo {
 }
 
 /* Recent (core/latest-posts) — title over a mono date, hairline between items. */
-.single .aviendha-mini-posts {
+:is(.single, .editor-styles-wrapper) .aviendha-mini-posts {
 	list-style: none;
 	margin: 0;
 	padding-left: 0;
 }
 
-.single .aviendha-mini-posts li {
+:is(.single, .editor-styles-wrapper) .aviendha-mini-posts li {
 	border-bottom: 1px solid var(--wp--preset--color--border-light);
 	padding-block: var(--wp--preset--spacing--x-small);
 }
 
-.single .aviendha-mini-posts li:last-child {
+:is(.single, .editor-styles-wrapper) .aviendha-mini-posts li:last-child {
 	border-bottom: 0;
 }
 
-.single .aviendha-mini-posts a {
+:is(.single, .editor-styles-wrapper) .aviendha-mini-posts a {
 	color: var(--wp--preset--color--contrast);
 	display: block;
 	font-size: var(--wp--preset--font-size--small);
@@ -939,11 +952,11 @@ body .aviendha-header--dark .wp-block-site-logo {
 	text-decoration: none;
 }
 
-.single .aviendha-mini-posts a:hover {
+:is(.single, .editor-styles-wrapper) .aviendha-mini-posts a:hover {
 	color: var(--wp--preset--color--primary);
 }
 
-.single .aviendha-mini-posts .wp-block-latest-posts__post-date {
+:is(.single, .editor-styles-wrapper) .aviendha-mini-posts .wp-block-latest-posts__post-date {
 	color: var(--wp--preset--color--main-accent);
 	display: block;
 	font-family: var(--wp--preset--font-family--mono);
@@ -953,28 +966,28 @@ body .aviendha-header--dark .wp-block-site-logo {
 }
 
 /* Topics (core/categories) — a plain hairline-separated list. */
-.single .aviendha-topics {
+:is(.single, .editor-styles-wrapper) .aviendha-topics {
 	list-style: none;
 	margin: 0;
 	padding-left: 0;
 }
 
-.single .aviendha-topics li {
+:is(.single, .editor-styles-wrapper) .aviendha-topics li {
 	border-bottom: 1px solid var(--wp--preset--color--border-light);
 	padding-block: 0.3rem;
 }
 
-.single .aviendha-topics li:last-child {
+:is(.single, .editor-styles-wrapper) .aviendha-topics li:last-child {
 	border-bottom: 0;
 }
 
-.single .aviendha-topics a {
+:is(.single, .editor-styles-wrapper) .aviendha-topics a {
 	color: var(--wp--preset--color--secondary);
 	font-size: var(--wp--preset--font-size--small);
 	text-decoration: none;
 }
 
-.single .aviendha-topics a:hover {
+:is(.single, .editor-styles-wrapper) .aviendha-topics a:hover {
 	color: var(--wp--preset--color--primary);
 }
 
@@ -983,7 +996,7 @@ body .aviendha-header--dark .wp-block-site-logo {
  * The named-colour classes core emits carry `!important`, so the hover has to
  * as well to win — same idiom the dark header's CTA hover uses (§2.5).
  */
-.single .aviendha-aside-cta .wp-block-button__link:hover {
+:is(.single, .editor-styles-wrapper) .aviendha-aside-cta .wp-block-button__link:hover {
 	background-color: var(--wp--preset--color--white) !important;
 	color: var(--wp--preset--color--main) !important;
 }
@@ -997,7 +1010,7 @@ body .aviendha-header--dark .wp-block-site-logo {
  * text blocks carry their own inline padding. A card without a featured image
  * keeps its top spacing from the eyebrow's own top margin, so both cases read.
  */
-.single .aviendha-related__grid .wp-block-post-template > li {
+:is(.single, .editor-styles-wrapper) .aviendha-related__grid .wp-block-post-template > li {
 	background: var(--wp--preset--color--base);
 	border: 1px solid var(--wp--preset--color--border-light);
 	border-radius: var(--wp--preset--border-radius--lg);
@@ -1006,60 +1019,60 @@ body .aviendha-header--dark .wp-block-site-logo {
 	transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
 }
 
-.single .aviendha-related__grid .wp-block-post-template > li:hover {
+:is(.single, .editor-styles-wrapper) .aviendha-related__grid .wp-block-post-template > li:hover {
 	border-color: var(--wp--preset--color--sand-deep);
 	box-shadow: 0 16px 32px -22px rgb(33 28 26 / 0.55);
 	transform: translateY(-3px);
 }
 
-.single .aviendha-related__grid .wp-block-post-featured-image {
+:is(.single, .editor-styles-wrapper) .aviendha-related__grid .wp-block-post-featured-image {
 	margin: 0;
 }
 
-.single .aviendha-related__grid .wp-block-post-featured-image img {
+:is(.single, .editor-styles-wrapper) .aviendha-related__grid .wp-block-post-featured-image img {
 	aspect-ratio: 16 / 10;
 	border-radius: 0;
 	object-fit: cover;
 	width: 100%;
 }
 
-.single .aviendha-related__grid :is(.wp-block-post-terms, .wp-block-post-title, .wp-block-post-excerpt) {
+:is(.single, .editor-styles-wrapper) .aviendha-related__grid :is(.wp-block-post-terms, .wp-block-post-title, .wp-block-post-excerpt) {
 	padding-inline: var(--wp--preset--spacing--medium);
 }
 
 /* 6.7 Comments
  * ------------------------------------------------------------------------- */
 
-.single .aviendha-comments .wp-block-comment-template {
+:is(.single, .editor-styles-wrapper) .aviendha-comments .wp-block-comment-template {
 	list-style: none;
 	margin-top: var(--wp--preset--spacing--large);
 	padding-left: 0;
 }
 
-.single .aviendha-comments .wp-block-comment-template > li {
+:is(.single, .editor-styles-wrapper) .aviendha-comments .wp-block-comment-template > li {
 	border-bottom: 1px solid var(--wp--preset--color--border-light);
 	padding-block: var(--wp--preset--spacing--medium);
 }
 
-.single .aviendha-comments .wp-block-avatar img {
+:is(.single, .editor-styles-wrapper) .aviendha-comments .wp-block-avatar img {
 	border-radius: 999px;
 }
 
-.single .aviendha-comment__meta {
+:is(.single, .editor-styles-wrapper) .aviendha-comment__meta {
 	gap: 0.6rem;
 }
 
-.single .aviendha-comment__meta .wp-block-comment-author-name {
+:is(.single, .editor-styles-wrapper) .aviendha-comment__meta .wp-block-comment-author-name {
 	font-family: var(--wp--preset--font-family--display);
 	font-weight: 600;
 }
 
-.single .aviendha-comment__meta .wp-block-comment-author-name a {
+:is(.single, .editor-styles-wrapper) .aviendha-comment__meta .wp-block-comment-author-name a {
 	text-decoration: none;
 }
 
-.single .aviendha-comment__meta .wp-block-comment-date,
-.single .aviendha-comment__meta .wp-block-comment-date a {
+:is(.single, .editor-styles-wrapper) .aviendha-comment__meta .wp-block-comment-date,
+:is(.single, .editor-styles-wrapper) .aviendha-comment__meta .wp-block-comment-date a {
 	color: var(--wp--preset--color--main-accent);
 	font-family: var(--wp--preset--font-family--mono);
 	font-size: var(--wp--preset--font-size--xx-small);
@@ -1074,7 +1087,7 @@ body .aviendha-header--dark .wp-block-site-logo {
  * their labels the same mono treatment the sidebar widgets and meta line use,
  * so the form belongs to the design rather than the browser.
  */
-.single .aviendha-comments .comment-form label {
+:is(.single, .editor-styles-wrapper) .aviendha-comments .comment-form label {
 	color: var(--wp--preset--color--main-accent);
 	display: block;
 	font-family: var(--wp--preset--font-family--mono);
@@ -1084,7 +1097,7 @@ body .aviendha-header--dark .wp-block-site-logo {
 	text-transform: uppercase;
 }
 
-.single .aviendha-comments .comment-form :is(textarea, input[type="text"], input[type="email"], input[type="url"]) {
+:is(.single, .editor-styles-wrapper) .aviendha-comments .comment-form :is(textarea, input[type="text"], input[type="email"], input[type="url"]) {
 	background: var(--wp--preset--color--base);
 	border: 1px solid var(--wp--custom--color--control-border);
 	border-radius: var(--wp--preset--border-radius--md);
@@ -1099,7 +1112,7 @@ body .aviendha-header--dark .wp-block-site-logo {
 	width: 100%;
 }
 
-.single .aviendha-comments .comment-form textarea {
+:is(.single, .editor-styles-wrapper) .aviendha-comments .comment-form textarea {
 	min-height: 130px;
 	resize: vertical;
 }
@@ -1109,13 +1122,13 @@ body .aviendha-header--dark .wp-block-site-logo {
  * field, and a real outline rather than the border swap this used to do — see
  * the matching note on the catalog sorting select in `woocommerce.css`.
  */
-.single .aviendha-comments .comment-form :is(textarea, input[type="text"], input[type="email"], input[type="url"]):focus-visible {
+:is(.single, .editor-styles-wrapper) .aviendha-comments .comment-form :is(textarea, input[type="text"], input[type="email"], input[type="url"]):focus-visible {
 	border-color: var(--wp--preset--color--primary);
 	outline: 2px solid var(--wp--preset--color--primary);
 	outline-offset: 2px;
 }
 
-.single .aviendha-comments .comment-form ::placeholder {
+:is(.single, .editor-styles-wrapper) .aviendha-comments .comment-form ::placeholder {
 	color: var(--wp--preset--color--main-accent);
 	opacity: 1;
 }
