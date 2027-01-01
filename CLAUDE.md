@@ -177,7 +177,8 @@ the home page. Login uses the local-only admin from seo-strategy's
 `tools/scripts/sentinel-local-admin.sh demo.imagewize.com`
 (`~/.config/wp-sentinel/demo.imagewize.com-local.pass`, or set `WP_PASS`); override the
 target with `DEMO_BASE` / `DEMO_SUBSITE` / `DEMO_HOME_ID`. Prints a JSON report and exits 1
-on page errors or invalid blocks. `tests/` is excluded from the release zip via
+on page errors, invalid blocks, a page that is not 200, a failed login or an editor without
+blocks; `failures` in the report gives the reasons. `tests/` is excluded from the release zip via
 `.distignore` and `.gitattributes`.
 
 ### Where docs and design mockups live

@@ -17,7 +17,9 @@
  * cookie-consent UI, console/page errors, failed requests), Site Editor
  * canvas (block count, 0 invalid blocks, theme editor stylesheet inside the
  * canvas iframe), the templates screen, and the post editor for the home
- * page. Prints a JSON report; exits 1 on page errors or invalid blocks.
+ * page. Prints a JSON report; exits 1 on page errors, invalid blocks, a page
+ * that is not 200, a failed login or an editor without blocks. The reasons
+ * are in `failures`.
  */
 const fs = require('fs');
 const path = require('path');
@@ -34,14 +36,14 @@ const FRONT_PAGES = ['/', '/about/', '/services/', '/contact/', '/shop/', '/cart
 async function main() {
   const browser = await chromium.launch({ headless: true });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  const report = { base: BASE, subsite: SUBSITE, console: [], failedRequests: [], steps: {} };
-  let hardFail = false;
+  const report = { base: BASE, subsite: SUBSITE, failures: [], console: [], failedRequests: [], steps: {} };
+  const fail = (why) => report.failures.push(why);
 
   function watch(page, tag) {
     page.on('console', (m) => {
       if (['error', 'warning'].includes(m.type())) report.console.push(`[${tag} ${m.type()}] ${m.text().slice(0, 280)}`);
     });
-    page.on('pageerror', (e) => { hardFail = true; report.console.push(`[${tag} pageerror] ${String(e).slice(0, 280)}`); });
+    page.on('pageerror', (e) => { fail(`page error in ${tag}`); report.console.push(`[${tag} pageerror] ${String(e).slice(0, 280)}`); });
     page.on('response', (r) => { if (r.status() >= 400) report.failedRequests.push(`[${tag}] ${r.status()} ${r.url()}`); });
     // Warder hides its banner from automation unless webdriver is masked.
     page.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); });
@@ -53,12 +55,14 @@ async function main() {
   await login.goto(`${BASE}/wp/wp-login.php`, { waitUntil: 'domcontentloaded' });
   await login.fill('#user_login', 'admin');
   await login.fill('#user_pass', PASS);
-  await Promise.all([
-    login.waitForLoadState('domcontentloaded', { timeout: 60000 }),
-    login.click('#wp-submit'),
-  ]);
-  await login.waitForTimeout(2000);
+  await login.click('#wp-submit');
+  const loggedIn = await login.waitForURL(/\/wp-admin\//, { waitUntil: 'domcontentloaded', timeout: 30000 }).then(() => true, () => false);
   report.steps.loginUrl = login.url();
+  if (!loggedIn) {
+    // Without a login the editors show the login form: 0 blocks, so also 0 invalid ones.
+    const said = await login.locator('#login').innerText().catch(() => '');
+    fail(`login failed, editors not checked: ${said.replace(/\s+/g, ' ').slice(0, 160)}`);
+  }
   await login.close();
 
   const sub = `${BASE}/${SUBSITE}`;
@@ -77,9 +81,15 @@ async function main() {
         aludraBlocks: [...new Set(aludra)].slice(0, 10),
         consentUi: await fp.evaluate(() => !!document.querySelector('[class*="warder" i], [id*="warder" i], [class*="cookie-consent" i]')),
       };
-    } catch (e) { report.steps.frontend[p] = { error: String(e).slice(0, 200) }; }
+      if (!resp || resp.status() !== 200) fail(`front end ${p}: status ${resp && resp.status()}`);
+    } catch (e) {
+      report.steps.frontend[p] = { error: String(e).slice(0, 200) };
+      fail(`front end ${p}: did not load`);
+    }
     await fp.close();
   }
+
+  if (!loggedIn) return finish();
 
   async function invalidBlockCount(page) {
     let invalid = 0;
@@ -125,7 +135,8 @@ async function main() {
     let canvasBlocks = 0;
     try { canvasBlocks = await frame.locator('.block-editor-block-list__block').count(); } catch (e) {}
     const invalid = await invalidBlockCount(se);
-    if (invalid > 0) hardFail = true;
+    if (canvasBlocks === 0) fail('site editor: no blocks in the canvas');
+    if (invalid > 0) fail(`site editor: ${invalid} invalid block(s)`);
     report.steps.siteEditor = {
       canvasBlocks,
       invalidBlocks: invalid,
@@ -149,7 +160,7 @@ async function main() {
     // Template/part *registration* is asserted server-side (get_block_templates());
     // here we only record what the Templates screen shows.
     report.steps.templatesScreen = { snippet: contentText.replace(/\s+/g, ' ').slice(0, 200) };
-  } catch (e) { report.steps.siteEditor = { error: String(e).slice(0, 250) }; }
+  } catch (e) { report.steps.siteEditor = { ...report.steps.siteEditor, error: String(e).slice(0, 250) }; fail('site editor: did not load'); }
 
   // --- post editor: home page ---
   const pe = await ctx.newPage();
@@ -161,12 +172,17 @@ async function main() {
     let blocks = 0;
     try { blocks = await pf.locator('.block-editor-block-list__block').count(); } catch (e) {}
     const invalid = await invalidBlockCount(pe);
-    if (invalid > 0) hardFail = true;
+    if (blocks === 0) fail('post editor: no blocks in the canvas');
+    if (invalid > 0) fail(`post editor: ${invalid} invalid block(s)`);
     report.steps.postEditor = { blocks, invalidBlocks: invalid, themeStylesInFrames: await themeStylesInFrames(pe) };
-  } catch (e) { report.steps.postEditor = { error: String(e).slice(0, 250) }; }
+  } catch (e) { report.steps.postEditor = { error: String(e).slice(0, 250) }; fail('post editor: did not load'); }
 
-  console.log(JSON.stringify(report, null, 1));
-  await browser.close();
-  process.exitCode = hardFail ? 1 : 0;
+  return finish();
+
+  async function finish() {
+    console.log(JSON.stringify(report, null, 1));
+    await browser.close();
+    process.exitCode = report.failures.length ? 1 : 0;
+  }
 }
 main().catch((e) => { console.error('FATAL', e); process.exit(1); });
