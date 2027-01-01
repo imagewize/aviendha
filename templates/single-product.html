@@ -1,6 +1,6 @@
 <!-- wp:template-part {"slug":"header","theme":"aviendha"} /-->
 
-<!-- wp:group {"tagName":"main","align":"wide","style":{"spacing":{"padding":{"bottom":"var:preset|spacing|x-large"},"blockGap":"var:preset|spacing|medium"}},"layout":{"type":"constrained"}} -->
+<!-- wp:group {"metadata":{"name":"Page content"},"tagName":"main","align":"wide","style":{"spacing":{"padding":{"bottom":"var:preset|spacing|x-large"},"blockGap":"var:preset|spacing|medium"}},"layout":{"type":"constrained"}} -->
 <main class="wp-block-group alignwide" style="padding-bottom:var(--wp--preset--spacing--x-large)"><!-- wp:woocommerce/breadcrumbs {"fontSize":"x-small","textColor":"secondary","style":{"elements":{"link":{"color":{"text":"var:preset|color|secondary"}}}}} /-->
 
 <!-- wp:woocommerce/store-notices /-->
@@ -22,7 +22,7 @@
 <!-- wp:woocommerce/add-to-cart-with-options /-->
 
 <!-- wp:woocommerce/product-meta -->
-<div class="wp-block-woocommerce-product-meta"><!-- wp:group {"style":{"spacing":{"blockGap":"var:preset|spacing|2-x-small","padding":{"top":"var:preset|spacing|small"}},"border":{"top":{"color":"var:preset|color|border-light","width":"1px"}}},"layout":{"type":"flex","orientation":"vertical","flexWrap":"nowrap"}} -->
+<div class="wp-block-woocommerce-product-meta"><!-- wp:group {"metadata":{"name":"Product details"},"style":{"spacing":{"blockGap":"var:preset|spacing|2-x-small","padding":{"top":"var:preset|spacing|small"}},"border":{"top":{"color":"var:preset|color|border-light","width":"1px"}}},"layout":{"type":"flex","orientation":"vertical","flexWrap":"nowrap"}} -->
 <div class="wp-block-group" style="border-top-color:var(--wp--preset--color--border-light);border-top-width:1px;padding-top:var(--wp--preset--spacing--small)"><!-- wp:woocommerce/product-sku {"fontSize":"x-small","textColor":"secondary"} /-->
 
 <!-- wp:post-terms {"term":"product_tag","prefix":"Tagged ","fontSize":"x-small","textColor":"secondary"} /--></div>
@@ -73,13 +73,13 @@
 <!-- /wp:column -->
 
 <!-- wp:column -->
-<div class="wp-block-column"><!-- wp:group {"tagName":"div","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->
+<div class="wp-block-column"><!-- wp:group {"metadata":{"name":"Review author and rating"},"tagName":"div","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->
 <div class="wp-block-group"><!-- wp:woocommerce/product-review-author-name {"fontSize":"small"} /-->
 
 <!-- wp:woocommerce/product-review-rating /--></div>
 <!-- /wp:group -->
 
-<!-- wp:group {"style":{"spacing":{"margin":{"top":"0px","bottom":"0px"}}},"layout":{"type":"flex"}} -->
+<!-- wp:group {"metadata":{"name":"Review date"},"style":{"spacing":{"margin":{"top":"0px","bottom":"0px"}}},"layout":{"type":"flex"}} -->
 <div class="wp-block-group" style="margin-top:0px;margin-bottom:0px"><!-- wp:woocommerce/product-review-date {"fontSize":"small"} /--></div>
 <!-- /wp:group -->
 
