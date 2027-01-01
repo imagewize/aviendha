@@ -2,6 +2,13 @@
 
 All notable changes to Aviendha are documented in this file.
 
+## [1.18.16] - 2027-01-01
+
+### Changed
+- **Names in List View.** All 45 groups in the templates and template parts have a name, such as
+  "Post header", "Sidebar content" or "Footer credits". The Site Editor showed each of them as
+  "Group". The names print nothing: the site looks the same.
+
 ## [1.18.15] - 2026-12-26
 
 ### Fixed

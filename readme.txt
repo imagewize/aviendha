@@ -4,7 +4,7 @@ Tags: e-commerce, full-site-editing, custom-colors, custom-logo, custom-menu, ed
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.18.15
+Stable tag: 1.18.16
 License: GNU General Public License v3.0 (or later)
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -39,6 +39,9 @@ want to use the store templates.
 4. Install and activate WooCommerce for store functionality.
 
 == Changelog ==
+
+= 1.18.16 =
+* Changed: every group in the templates and template parts has a name, so List View in the Site Editor shows "Post header" or "Footer credits" instead of "Group". The site itself looks the same.
 
 = 1.18.15 =
 * Fixed: the blog post styles (quote, list markers, drop cap, tags, sidebar, related posts, comment form) also show in the editor.
